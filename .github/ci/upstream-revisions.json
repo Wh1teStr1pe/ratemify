@@ -1,8 +1,8 @@
 {
   "lampa": {
-    "commit": "a299315ae0c738e86c22c4b394dbddd7418cc699",
+    "commit": "69f89dd63d72247291479a82135aad1ccdb70cf9",
     "files": {
-      "app.min.js": "975742d65732c32fa5a5c7b341faca06c80992f75e0ae4f8c98babc41572b4d7",
+      "app.min.js": "03cafd551e9839bd4d098b47a8366c8d1b61eea89da7fb8eabc5608894a40189",
       "css/app.css": "ff3a54795bc795e815ac6ee5868975c44353322c98d54ac191354139fbacba05",
       "index.html": "f1ff4327d45645795bd5a59c1e70e6d8c9377e67ae49c6ef9d3ca8f03ba1fb25",
       "vender/navigator/navigator.js": "642712363e8a9d7c8e593379ba68898871aa96a2e8cdedb6fef7c2480712e89e",
