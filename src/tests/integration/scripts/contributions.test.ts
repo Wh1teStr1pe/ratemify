@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { matchesGlob } from 'node:path';
+import { join, matchesGlob } from 'node:path';
 
 const yaml = (globalThis as unknown as { Bun: { YAML: { parse(text: string): unknown } } }).Bun.YAML;
 const config = (file: string) => yaml.parse(readFileSync('.github/' + file + '.yml', 'utf8'));
@@ -88,11 +89,18 @@ test('scheduled PR labelling collects only open PR numbers for main across all p
       'gh() { [[ "$*" == "api repos/owner/test/pulls?state=open&base=main --paginate --slurp" ]] || exit 7; echo "$PULLS"; }',
       flow.jobs.label.steps[0]!.run,
     ].join('\n');
-    return spawnSync('bash', ['-c', script], { encoding: 'utf8', env: { PATH: process.env.PATH,
-      PULLS: JSON.stringify(pages), GITHUB_OUTPUT: '/dev/stdout', GITHUB_REPOSITORY: 'owner/test' } });
+    const directory = mkdtempSync(join(tmpdir(), 'ratemify-label-'));
+    const output = join(directory, 'output');
+    try {
+      writeFileSync(output, '');
+      const result = spawnSync('bash', ['-c', script], { encoding: 'utf8', env: { PATH: process.env.PATH,
+        PULLS: JSON.stringify(pages), GITHUB_OUTPUT: output, GITHUB_REPOSITORY: 'owner/test' } });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stdout, '');
+      return readFileSync(output, 'utf8').trim();
+    } finally { rmSync(directory, { recursive: true, force: true }); }
   };
   const found = collect([[{ number: 22, title: 'ignore user text' }], [{ number: 35 }, { number: 'invalid' }]]);
-  assert.equal(found.status, 0, found.stderr);
-  assert.equal(found.stdout.trim(), 'numbers<<END\n22\n35\nEND');
-  assert.equal(collect([[]]).stdout.trim(), '');
+  assert.equal(found, 'numbers<<END\n22\n35\nEND');
+  assert.equal(collect([[]]), '');
 });
