@@ -32,7 +32,7 @@ GitHub accepts API submissions before Actions runs. The read-only [Issue format 
 
 ### Triage
 
-- Use [area labels](.github/labeler.yml) to identify affected components. GitHub Actions synchronizes these labels on PRs from the changed paths. Apply them manually to issues.
+- Use [area labels](.github/labeler.yml) to identify affected components. GitHub Actions synchronizes these labels on PRs from the changed paths. Fork and Dependabot PRs receive these labels on the next daily or manual reconciliation. Apply them manually to issues.
 - Use `performance`, `regression`, `research` or `refactoring` to qualify work. Use `documentation` for guide changes.
 - Use `needs reproduction` or `needs information` to flag missing evidence. If marking a `duplicate` manually, link to the original.
 - Describe the impact. Maintainers set one priority when needed. Use `priority: critical` for widespread loss of functionality, `priority: high` for a blocked core scenario, `priority: medium` for a problem with a workaround or `priority: low` for minor polish.

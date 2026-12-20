@@ -1,23 +1,47 @@
 name: PR labels
 on:
-  pull_request_target:
+  pull_request:
+    branches: [main]
     types: [opened, synchronize, reopened]
+  schedule:
+    - cron: '29 4 * * *'
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: labels-${{ github.event.pull_request.number }}
+  group: labels-${{ github.event.pull_request.number || 'reconcile' }}
   cancel-in-progress: true
 
 jobs:
   label:
+    # Fork and Dependabot events have read-only tokens. Reconcile from main instead.
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.id == github.event.repository.id &&
+       github.event.pull_request.user.id != 49699333) ||
+      (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
     steps:
-      # Read configuration from the base branch. Never check out or execute PR code here.
+      - name: Collect open PR numbers for main
+        id: pending
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          numbers=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main" --paginate --slurp |
+            jq -r '.[][].number | numbers')
+          if [[ -n "$numbers" ]]; then
+            printf 'numbers<<END\n%s\nEND\n' "$numbers" >> "$GITHUB_OUTPUT"
+          fi
+      # Read configuration through GitHub. Never check out PR code in this workflow.
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        if: github.event_name == 'pull_request' || steps.pending.outputs.numbers != ''
         with:
+          pr-number: ${{ github.event.pull_request.number || steps.pending.outputs.numbers }}
           sync-labels: true
