@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ratemify Issues"
+  short_description: "Draft and edit Ratemify GitHub issues"
+  default_prompt: "Use $issue to draft a Ratemify issue from my description."

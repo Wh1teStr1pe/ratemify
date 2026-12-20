@@ -41,6 +41,10 @@ ls "$out/candidate"
 
 ## Pull requests and checks
 
+The [contribution guide](../CONTRIBUTING.md) describes the forms and PR sections. The pull-request job checks visible section content on PR edits, including TDD evidence for features and fixes. Verified Dependabot branches retain their generated descriptions.
+
+[PR labels](../.github/workflows/labels.yml) runs separately on open, reopen and head updates. It reads the [path rules](../.github/labeler.yml) from the trusted base and updates area labels through GitHub. Keep this workflow metadata-only. It has write access to PRs and must never check out the head, evaluate contributor text or run code from the PR.
+
 The [CI/CD workflow](../.github/workflows/delivery.yml) uses separate GitHub jobs for independent responsibilities. Shared checkout and tool steps are pinned by commit. The resulting jobs run in parallel where their dependencies permit it.
 
 | Group | Jobs and behavior |
