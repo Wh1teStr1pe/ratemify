@@ -1,0 +1,33 @@
+"area: ratings":
+  - changed-files:
+      - any-glob-to-any-file: ['src/domain/**', 'src/application/use_cases/ratings/**', 'src/tests/unit/domain/**']
+"area: cache":
+  - changed-files:
+      - any-glob-to-any-file: ['src/infrastructure/repositories/**', 'src/application/session/{cache*,title*,persistence*}', 'src/tests/**/*cache*']
+"area: network":
+  - changed-files:
+      - any-glob-to-any-file: ['src/infrastructure/external/**', 'src/application/ports/external/**', 'src/tests/**/*transport*']
+"area: cub":
+  - changed-files:
+      - any-glob-to-any-file: ['src/infrastructure/external/cub/**', 'src/**/*cub*']
+"area: ui":
+  - changed-files:
+      - any-glob-to-any-file: ['src/presentation/**', 'site/**', 'visual/**', 'assets/brand/**']
+"area: cardify":
+  - changed-files:
+      - any-glob-to-any-file: ['src/**/*cardify*', 'visual/**/*cardify*']
+"area: lampa":
+  - changed-files:
+      - any-glob-to-any-file: ['src/presentation/lampa/**', 'src/**/*lampa*']
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file: ['.github/workflows/**', '.github/ci/**', '.github/*.yml', 'scripts/ci/**']
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file: ['*.md', 'docs/**', 'assets/screenshots/**', 'scripts/release/readmes.ts', '.github/**/*.md']
+"area: tooling":
+  - changed-files:
+      - any-glob-to-any-file: ['scripts/**', 'src/tests/integration/scripts/**', '.agents/**', '.github/ISSUE_TEMPLATE/**', 'package.json', 'bun.lock', 'mise.toml', '.pre-commit-config.yaml']
+"area: i18n":
+  - changed-files:
+      - any-glob-to-any-file: ['site/i18n/**', 'docs/i18n/**', 'src/**/*translations*', 'src/**/*localized*']

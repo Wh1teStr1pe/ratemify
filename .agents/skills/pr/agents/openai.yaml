@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ratemify Pull Requests"
+  short_description: "Draft and edit Ratemify pull requests"
+  default_prompt: "Use $pr to prepare a draft Ratemify pull request for my branch."

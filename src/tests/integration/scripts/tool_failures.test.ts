@@ -42,12 +42,12 @@ test('unknown Git references cannot be mistaken for unrelated commits', () => {
   assert.throws(() => descends('does-not-exist', 'HEAD'), /merge-base/);
 });
 
-test('a valid typos installation and a docs-only proposal with no description are accepted', () => {
+test('the typos installation is valid and even docs proposals need a summary', () => {
   const ok = spawnSync(process.execPath, ['scripts/checks/typos/check_typos_version.ts'], { encoding: 'utf8' });
   assert.equal(ok.status, 0, ok.stderr);
   const proposal = spawnSync(process.execPath, ['scripts/ci/pull_request.ts'], { encoding: 'utf8', env: {
     AUTHOR: '66954477', HEAD_REPO: 'Wh1teStr1pe/ratemify', BRANCH: 'docs/info', TITLE: 'docs: info',
     HISTORY: 'docs: info', RATINGS_COUNTERS: process.env.RATINGS_COUNTERS,
   } });
-  assert.equal(proposal.status, 0, proposal.stderr);
+  assert.match(proposal.stderr, /Summary/);
 });

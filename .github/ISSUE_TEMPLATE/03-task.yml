@@ -1,0 +1,58 @@
+name: Technical task
+description: Plan engineering work, investigation, tooling or documentation.
+type: Task
+labels: [technical]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Explain the motivation and impact.
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+    validations:
+      required: true
+  - type: textarea
+    id: exclusions
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed approach
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable outcomes as a Markdown task list.
+    validations:
+      required: true
+  - type: textarea
+    id: edge-cases
+    attributes:
+      label: Edge cases
+  - type: textarea
+    id: architecture
+    attributes:
+      label: Architecture constraints
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification strategy
+      description: Describe how to demonstrate failure and success.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and dependencies

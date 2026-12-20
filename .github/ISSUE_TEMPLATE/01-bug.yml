@@ -1,0 +1,122 @@
+name: Bug report
+description: Report one reproducible problem or an intermittent failure.
+type: Bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing issues](https://github.com/Wh1teStr1pe/ratemify/issues) first. Use one report per problem.
+        Remove tokens, account details and private server addresses from screenshots and logs.
+        Report vulnerabilities through [the security policy](https://github.com/Wh1teStr1pe/ratemify/blob/main/SECURITY.md).
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      placeholder: Ratings overlap reactions on the title page
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the affected screen and what was visible there.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include remote keys, settings and a sample title. For intermittent problems, describe the last occurrence.
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frequency
+      options: [Always, Sometimes, Once, Unknown]
+    validations:
+      required: true
+  - type: dropdown
+    id: regression
+    attributes:
+      label: Did this work before?
+      options: ["Yes", "No", Unknown]
+    validations:
+      required: true
+  - type: input
+    id: last-working
+    attributes:
+      label: Last working version
+  - type: input
+    id: version
+    attributes:
+      label: Ratemify version
+      description: Enter Unknown if the installed version is unavailable.
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      options: [Stable, Preview, Custom, Unknown]
+    validations:
+      required: true
+  - type: input
+    id: lampa
+    attributes:
+      label: Lampa version
+      description: Enter Unknown if unavailable.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Android TV, Android, Tizen, webOS, Browser, Other, Unknown]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device model and OS version
+  - type: dropdown
+    id: cardify
+    attributes:
+      label: Cardify enabled
+      options: ["Yes", "No", Unknown]
+    validations:
+      required: true
+  - type: textarea
+    id: extensions
+    attributes:
+      label: Other extensions
+      description: If you tested without them, describe any difference.
+  - type: input
+    id: display
+    attributes:
+      label: Screen resolution
+  - type: input
+    id: interface-scale
+    attributes:
+      label: Lampa interface scale
+  - type: input
+    id: text-scale
+    attributes:
+      label: Text scale
+      description: Identify whether this is an OS or browser setting.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted logs or diagnostics
+      render: text
