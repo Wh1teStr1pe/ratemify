@@ -1,5 +1,5 @@
 import { checkDescription } from './pull_description';
-import { prose } from '../checks/doc_links/markdown_prose';
+import { visibleLines } from './contribution_sections';
 import { commitMessageProblems } from '../checks/commit_message/commit_message';
 
 export interface Proposal {
@@ -9,6 +9,7 @@ export interface Proposal {
   readonly title: string;
   readonly body: string;
   readonly history: string;
+  readonly template: string;
 }
 
 const owner = '66954477';
@@ -28,14 +29,14 @@ function checkBranch(pr: Proposal, issueExists: (id: string) => boolean) {
 
 // Check the prospective squash message as well as the separate commits checked by prek.
 export function checkProposal(input: Proposal, issueExists: (id: string) => boolean) {
-  const pr = { ...input, body: prose(input.body.replace(/<!--[\s\S]*?(?:-->|$)/g, ' ')).join('\n') };
+  const pr = { ...input, body: visibleLines(input.body).join('\n') };
   const branch = checkBranch(pr, issueExists);
   const message = pr.title + '\n\n' + pr.body;
   const problems = commitMessageProblems(message, false);
   if (problems.length) throw Error(problems.join('\n'));
   if (/^(?:fixup|squash|amend)! /.test(pr.title)) throw Error('Invalid squash subject');
   checkVersion(pr);
-  if (!branch.bot) checkDescription(pr.body, branch.issue, /^(fix|feat)\b/.test(pr.title));
+  if (!branch.bot) checkDescription(pr.body, branch.issue, /^(fix|feat)\b/.test(pr.title), pr.template);
 }
 
 const internal = /^\w+\((checks|architecture|hooks|ci)\):/;

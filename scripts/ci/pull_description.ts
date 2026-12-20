@@ -1,33 +1,9 @@
-// The caller supplies visible Markdown with comments and fenced examples removed.
-function placeholder(text: string) {
-  return /^(?:tbd|todo)(?:\b|$)|^- \[ \]|^(?:n\/a|\.\.\.|…|_no response_)$/i.test(text.trim()) ||
-    ['Explain the user-visible outcome and any compatibility impact.',
-      'describe the observed failure.', 'name the checks that passed.'].includes(text.trim());
-}
+import { checkOrder, placeholder, sections } from './contribution_sections';
 
-function sections(body: string) {
-  const result = new Map<string, string[]>();
-  let current: string[] | undefined;
-  for (const line of body.split('\n')) {
-    if (/^(?: {4}|\t| {0,3}>)/.test(line)) continue;
-    const text = line.trim();
-    if (/^#{1,6}(?:\s|$)/.test(text)) {
-      current = undefined;
-      if (text.startsWith('## ')) {
-        const heading = text.slice(3).trim();
-        if (result.has(heading)) throw Error('Duplicate section: ' + heading);
-        current = [];
-        result.set(heading, current);
-      }
-    } else if (text && !placeholder(text)) current?.push(line);
-  }
-  return result;
-}
-
-export function checkDescription(body: string, issue: string | undefined, needsTests: boolean) {
-  const content = sections(body);
+export function checkDescription(body: string, issue: string | undefined, needsTests: boolean, template: string) {
+  const content = sections(body.split('\n'), '##');
   for (const heading of ['Summary', 'Motivation', 'Changes', 'Verification']) {
-    if (!content.get(heading)?.length) throw Error('Complete the ## ' + heading + ' section');
+    if (!content.get(heading)?.some(line => !line.trim().startsWith('- [ ]'))) throw Error('Complete the ## ' + heading + ' section');
   }
   if (issue && !content.get('Related issues')?.some(line =>
     new RegExp('^(Closes|Refs) #' + issue + '[ \\t]*$', 'i').test(line))) {
@@ -41,4 +17,5 @@ export function checkDescription(body: string, issue: string | undefined, needsT
       }
     }
   }
+  checkOrder(content, [...sections(template.split('\n'), '##').keys()]);
 }

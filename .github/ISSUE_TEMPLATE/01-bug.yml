@@ -40,14 +40,16 @@ body:
     id: frequency
     attributes:
       label: Frequency
-      options: [Always, Sometimes, Once, Unknown]
+      options: [Unknown, Always, Sometimes, Once]
+      default: 0
     validations:
       required: true
   - type: dropdown
     id: regression
     attributes:
       label: Did this work before?
-      options: ["Yes", "No", Unknown]
+      options: [Unknown, "Yes", "No"]
+      default: 0
     validations:
       required: true
   - type: input
@@ -65,7 +67,8 @@ body:
     id: channel
     attributes:
       label: Channel
-      options: [Stable, Preview, Custom, Unknown]
+      options: [Unknown, Stable, Preview, Custom]
+      default: 0
     validations:
       required: true
   - type: input
@@ -79,7 +82,8 @@ body:
     id: platform
     attributes:
       label: Platform
-      options: [Android TV, Android, Tizen, webOS, Browser, Other, Unknown]
+      options: [Unknown, Android TV, Android, Tizen, webOS, Browser, Other]
+      default: 0
     validations:
       required: true
   - type: input
@@ -90,7 +94,8 @@ body:
     id: cardify
     attributes:
       label: Cardify enabled
-      options: ["Yes", "No", Unknown]
+      options: [Unknown, "Yes", "No"]
+      default: 0
     validations:
       required: true
   - type: textarea

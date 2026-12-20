@@ -41,9 +41,11 @@ ls "$out/candidate"
 
 ## Pull requests and checks
 
-The [contribution guide](../CONTRIBUTING.md) describes the forms and PR sections. The pull-request job checks visible section content on PR edits, including TDD evidence for features and fixes. Verified Dependabot branches retain their generated descriptions.
+The [contribution guide](../CONTRIBUTING.md) describes the forms and PR sections. The pull-request job checks visible section content and template order on PR edits, including TDD evidence for features and fixes. Verified Dependabot branches retain their generated descriptions.
 
-[PR labels](../.github/workflows/labels.yml) runs separately on open, reopen and head updates. It reads the [path rules](../.github/labeler.yml) from the trusted base and updates area labels through GitHub. Keep this workflow metadata-only. It has write access to PRs and must never check out the head, evaluate contributor text or run code from the PR.
+[Issue format](../.github/workflows/issues.yml) validates the latest issue on creation, reopening, edits and changes to labels or type. Recheck a specific issue manually on main by number. The workflow reads repository files and issue metadata. It cannot change or close issues. A numbered PR checks the same form against the issue returned by GitHub at check time, including when a bot submission did not trigger an issue event. Editing an issue alone does not rerun PR checks. Rerun the failed PR check after correcting an issue.
+
+[PR labels](../.github/workflows/labels.yml) runs on open, reopen and head updates for same-repository branches with writable PR tokens. Fork and Dependabot events use the daily reconciliation at 04:29 UTC. Run it manually on main to synchronize all open PRs targeting main sooner. Both paths use [path rules](../.github/labeler.yml) through GitHub's API. Keep this workflow metadata-only. It has write access to PRs and must never check out the head, evaluate contributor text or run code from the PR.
 
 The [CI/CD workflow](../.github/workflows/delivery.yml) uses separate GitHub jobs for independent responsibilities. Shared checkout and tool steps are pinned by commit. The resulting jobs run in parallel where their dependencies permit it.
 
