@@ -31,7 +31,8 @@ For example, the Vontar X5 profile uses a 1920×1080 display at 150%, which give
 - Standard-width posters keep all three scores together through 130% text. Narrower posters and larger text may wrap between complete scores. TV and viewing icons must clear the badge.
 - A title page keeps IMDb, KP and TMDB in that order. Missing scores leave no placeholder. Age and status stay together when the score line wraps.
 - Cardify keeps the controls in place as focus moves. It measures the longest visible action caption with the collapsed panel and the expanded reactions with icon-only buttons. If either state needs more width, the panel moves below the buttons in both states. The reaction gaps shrink only when the panel needs more than a full row. Expanded reactions temporarily replace the scores.
-- The feed keeps its category, artwork and native metadata typography. The torrent sidebar, where Lampa displays it, aligns wrapped scores with the poster edge.
+- The feed keeps its category, artwork and native metadata typography.
+- Where Lampa shows the torrent sidebar, keep the standard detail gap between scores and leave at least 2 CSS pixels free on the right. Reduce the space around each source label before wrapping whole scores at the poster edge. A wide value such as `10.0` may cause an earlier wrap.
 - Width, available height, labels and counts determine when an item wraps. A particular text percentage alone does not select a layout.
 
 ## Verification limits

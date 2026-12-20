@@ -75,6 +75,96 @@ for (const theme of ['default', 'Cardify']) {
   });
 }
 
+test('the torrent row preserves detail gaps, shares only label space and wraps with 2px to spare', async () => {
+  const page = await browser.newPage({ isMobile: true });
+  try {
+    await mount(page, false);
+    const row = page.locator('.lpr-torrent-row');
+    await row.waitFor();
+    const samples = await row.evaluate(el => {
+      const header = el.parentElement!;
+      header.style.lineHeight = '1.4';
+      document.body.style.setProperty('-webkit-text-size-adjust', '175%');
+      // Use the same scores with Lampa's detail layout as a reference.
+      const reference = el.cloneNode(true) as HTMLElement;
+      reference.className = 'full-start-new__rate-line lpr-detail-active';
+      header.after(reference);
+      const box = (e: Element) => e.getBoundingClientRect();
+      const bounds = (e: Element) => [...e.children].map(box);
+      const baseline = bounds(reference);
+      const gap = baseline[1]!.left - baseline[0]!.right;
+      const natural = baseline[2]!.right - baseline[0]!.left;
+      function measure(width: number) {
+        header.style.width = width + 'px';
+        const scores = bounds(el);
+        return {
+          gap: scores[1]!.left - scores[0]!.right,
+          centered: [...el.children].every(score => {
+            const label = score.lastElementChild!;
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            const text = range.getBoundingClientRect();
+            return Math.abs((text.left - box(label).left) - (box(label).right - text.right)) < .1;
+          }),
+          saved: scores.map((s, i) => baseline[i]!.width - s.width),
+          clearance: box(header).right - Math.max(...scores.map(s => s.right)),
+          wrap: scores[2]!.top > scores[0]!.top,
+          aligned: scores[2]!.left === box(header).left,
+        };
+      }
+      return { gap, wide: measure(natural + 30), tight: measure(natural - 10),
+        near: measure(natural + 1), wrapped: measure(natural * .78), restored: measure(natural + 30) };
+    });
+    for (const sample of [samples.wide, samples.tight, samples.near, samples.wrapped, samples.restored]) {
+      assert.ok(Math.abs(sample.gap - samples.gap) < .1, 'torrent gap ' + sample.gap + ', detail gap ' + samples.gap);
+      assert.ok(sample.clearance >= 2, 'missing edge clearance');
+      assert.ok(sample.centered, 'uneven label padding');
+    }
+    assert.ok(samples.wide.saved.every(px => Math.abs(px) < .1));
+    assert.deepEqual(samples.restored, samples.wide);
+    assert.ok(!samples.tight.wrap && samples.tight.saved.every(px => Math.abs(px - 4) < .2));
+    assert.ok(!samples.near.wrap && samples.near.clearance < 2.2);
+    assert.ok(samples.wrapped.wrap && samples.wrapped.aligned);
+    assert.ok(samples.wrapped.saved.every(px => Math.abs(px) < .1));
+  } finally { await page.close(); }
+});
+
+test('a narrow sidebar wraps three perfect scores but keeps a lone pair together', async () => {
+  const page = await browser.newPage({ isMobile: true });
+  try {
+    await mount(page, false);
+    await page.evaluate(() => {
+      document.body.style.setProperty('-webkit-text-size-adjust', '200%');
+      document.dispatchEvent(new CustomEvent('navigate', { detail: {
+        movie: { id: 25, name: 'Perfect', vote_average: 10, imdb_rating: 10, kp_rating: 10 },
+      } }));
+    });
+    const row = page.locator('.lpr-torrent-row');
+    await page.waitForFunction(() => document.querySelector('.lpr-torrent-row')?.textContent === '10.0IMDB10.0KP10.0TMDB');
+    const measurements = await row.evaluate(el => {
+      const header = el.parentElement!;
+      header.style.lineHeight = '1.4';
+      const bounds = () => [...el.children].map(c => c.getBoundingClientRect());
+      header.style.width = '40em';
+      const wide = bounds();
+      header.style.width = wide[1]!.right - wide[0]!.left + 'px';
+      const wrapped = bounds();
+      return { wide: wide.map(b => b.width), wrapped: wrapped.map(b => b.width),
+        lines: new Set(wrapped.map(b => b.top)).size };
+    });
+    assert.equal(measurements.lines, 3);
+    assert.deepEqual(measurements.wrapped, measurements.wide);
+    await page.evaluate(() => {
+      document.dispatchEvent(new CustomEvent('navigate', { detail: {
+        movie: { id: 26, name: 'Pair', imdb_rating: 10, kp_rating: 10 },
+      } }));
+    });
+    await page.waitForFunction(() => document.querySelector('.lpr-torrent-row')?.textContent === '10.0IMDB10.0KP');
+    assert.ok(await row.evaluate(el => el.firstElementChild!.getBoundingClientRect().top ===
+      el.lastElementChild!.getBoundingClientRect().top));
+  } finally { await page.close(); }
+});
+
 test('reusing the sidebar follows only its active movie and restores the original vote', async () => {
   const page = await browser.newPage();
   try {

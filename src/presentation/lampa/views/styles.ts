@@ -9,6 +9,7 @@ const nativeScores = Object.freeze([...lampaMarkup.detailNativeScores, ...displa
 
 const detail = '.' + m.detailActive;
 const score = '.' + m.detailScore;
+const scoreGap = '.45em';
 // Lampa sets an important 1em margin on every item. Group the scores more tightly,
 // keeping the age label's own spacing between groups.
 const constrained = lampaMarkup.detailControls + '[data-lpr-labels] ' + detail;
@@ -18,13 +19,13 @@ const detailStyle = `
   ${score} > div:last-child { display:block }
   ${score} > div:first-child { width:auto;min-width:1.8em;white-space:nowrap;min-height:1.12lh }
   ${detail} > ${score} { margin-right:0!important }
-  ${detail} > ${score} + ${score} { margin-left:.45em!important }
+  ${detail} > ${score} + ${score} { margin-left:${scoreGap}!important }
   ${detail} > ${score} + :is(${lampaMarkup.detailLabels}) { margin-left:1em!important }
   ${lampaMarkup.detailControls}:has(${detail}) { min-width:0 }
   ${lampaMarkup.detailControls}[data-lpr-labels="measure"] ${detail} { width:max-content;flex:none }
   ${constrained} > ${score} > div:last-child { padding-inline:calc(.5em - .1em * var(--lpr-label-tight,0)) }
   ${constrained} > :last-child { margin-right:0!important }
-  ${constrained} > ${score} + ${score} { margin-left:calc(.45em - .22em * var(--lpr-label-tight,0))!important }
+  ${constrained} > ${score} + ${score} { margin-left:calc(${scoreGap} - .22em * var(--lpr-label-tight,0))!important }
   ${constrained} > ${score} + :is(${lampaMarkup.detailLabels}) { margin-left:calc(1em - .53em * var(--lpr-label-tight,0))!important }
   ${constrained} > :not(${score}):has(+ ${lampaMarkup.status}) { margin-right:calc(1em - .53em * var(--lpr-label-tight,0))!important }
 
@@ -69,19 +70,33 @@ const feedStyle = `
   }
 `;
 
-// Use the full sidebar width below the poster. Shrink the row only on narrow screens.
+// The gap is relative to Lampa's 1.45em score, even when the sidebar caps the font.
+const torrentScore = '.' + m.torrentRow + ' > ' + score;
 const torrentStyle = `
   .${m.torrentActive} { flex-wrap:wrap;margin-bottom:1.35em }
   .${m.torrentActive} ${lampaMarkup.torrentVote} { display:none!important }
-  .${m.torrentRow} { display:flex;align-items:center;width:100%;margin-top:1em;flex-wrap:wrap;gap:.45em .6525em }
-  .${m.torrentRow} > ${score} + ${score} { margin-left:0!important }
-  @supports (width:1lh) {
-    .${m.torrentRow} > ${score} > div:last-child { padding-inline:clamp(.2em,calc(1.7em - 1.2lh),.5em) }
-    .${m.torrentRow} { column-gap:clamp(.29em,calc(2.1025em - 1.45lh),.6525em) }
+  .${m.torrentRow} {
+    display:flex;align-items:center;width:calc(100% - 2px);margin-top:1em;
+    flex-wrap:wrap;gap:.45em calc(${scoreGap} * 1.45)
   }
+  ${torrentScore} + ${score} { margin-left:0!important }
+  /* Wrap at the minimum label padding. Each line shares spare room equally
+     until both sides of each label reach the native .5em. */
+  ${torrentScore} { flex:1 0 min-content;max-width:max-content }
+  ${torrentScore} > div:last-child {
+    display:grid;flex:auto;padding-inline:.2em;
+    grid-template-columns:minmax(0,.3em) max-content minmax(0,.3em)
+  }
+  /* The empty first cell places the label text in the middle track. */
+  ${torrentScore} > div:last-child::before { content:"" }
   @supports (font-size:1cqi) {
-    .${m.torrentActive} { container-type:inline-size }
-    .${m.torrentRow} { font-size:min(1em,5.1cqi) }
+    .${m.torrentActive} { container:lpr-torrents / inline-size }
+    ${torrentScore} { font-size:calc(1.45 * min(1em,5.1cqi)) }
+  }
+  /* Three values and their labels cannot share a line this narrow. Avoid
+     squeezing just the first pair while the third score has full padding. */
+  @container lpr-torrents (width < 20ch) {
+    .${m.torrentRow}:has(> :nth-child(3)) > ${score} { flex-basis:max-content }
   }
 `;
 
