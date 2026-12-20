@@ -1,0 +1,42 @@
+name: Issue format
+on:
+  issues:
+    types: [opened, edited, reopened, labeled, unlabeled, typed, untyped]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Issue number to recheck
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: issue-format-${{ github.event.issue.number || inputs.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.4
+          sha256: afd33f0ecd6682a1760541af388d3b3edb005b7b225193af87221cba0bc45128
+          cache: false
+          install_args: bun
+      - name: Validate the current issue against its form
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number || inputs.number }}
+        run: |
+          [[ "$NUMBER" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER" | bun scripts/ci/check_issue.ts

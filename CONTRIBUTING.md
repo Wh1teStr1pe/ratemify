@@ -14,6 +14,22 @@ For a layout problem include Cardify status, resolution, interface scale and tex
 
 The forms set the issue type and one of `bug`, `enhancement` or `technical`. When creating issues through the CLI or API, use the same fields and check the resulting type and labels. GitHub may omit fields when the caller lacks write access.
 
+### Validate an issue
+
+For an API submission, save a JSON object with `title`, `type`, `labels` and `body`. Use the type and classification label from one form. Additional area and priority labels are welcome. Write each answer under the exact `###` heading in form order. Use `####` for notes inside an answer. Skip any unused optional fields. Use the exact dropdown choices and leave uncertain values at Unknown.
+
+```sh
+bun scripts/ci/check_issue.ts < issue.json
+```
+
+To check a published issue, substitute its number for 36.
+
+```sh
+gh api repos/Wh1teStr1pe/ratemify/issues/36 | bun scripts/ci/check_issue.ts
+```
+
+GitHub accepts API submissions before Actions runs. The read-only [Issue format workflow](.github/workflows/issues.yml) reports problems after submission. Correct the existing issue and check the new run. Numbered PRs also check the referenced issue when the PR checks run.
+
 ### Triage
 
 - Use [area labels](.github/labeler.yml) to identify affected components. GitHub Actions synchronizes these labels on PRs from the changed paths. Apply them manually to issues.
@@ -27,7 +43,7 @@ Start from current main and follow the [development rules](AGENTS.md). Name the 
 
 1. Reproduce the problem with a failing test, implement the smallest correction and review the complete diff. Run the relevant tests and the [architecture audit](docs/architecture/guides/checks.md#architecture-audit).
 2. Open a draft against main. Use an English [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) title preserving the largest release impact.
-3. Fill out the [PR template](.github/pull_request_template.md). Describe the outcome under Summary, why it matters under Motivation, the approach under Changes and actual checks under Verification. Keep these headings and replace prompts with visible prose.
+3. Fill out the [PR template](.github/pull_request_template.md). Describe the outcome under Summary, why it matters under Motivation, the approach under Changes and actual checks under Verification. Keep all level-two headings in template order, including optional sections when used. Use level-three headings for extra notes. Replace prompts with visible prose.
 4. Under Related issues, put `Closes #123` to finish an issue or `Refs #123` for partial work on a separate line using the branch number. An owner on an unnumbered branch may omit the section.
 5. For features and fixes, include separate lines starting with `Red before:` and `Green after:` under Verification. Describe the observed failure and the passing checks. Examples in comments or code blocks do not count.
 6. Include the architecture audit in the review. Document compatibility and recovery risks where relevant. For visual changes provide before and after comparisons and link the [responsive verification](AGENTS.md#responsive-ui-verification) results. Separate emulation and physical captures. Identify anything unverified.

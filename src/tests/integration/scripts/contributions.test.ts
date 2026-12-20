@@ -53,3 +53,22 @@ test('PR labelling reads trusted metadata only and synchronizes area labels', ()
   })) assert.ok(labels(path).includes('area: ' + area), path);
   assert.deepEqual(labels('unrelated.txt'), []);
 });
+
+test('untouched bug dropdowns disclose uncertainty instead of inventing facts', () => {
+  const form = config('ISSUE_TEMPLATE/01-bug') as Form;
+  const defaults = form.body.filter(field => field.attributes.options).map(field => {
+    const attributes = field.attributes as { options: string[]; default?: number };
+    return [field.id, attributes.options[attributes.default ?? 0]];
+  });
+  assert.deepEqual(defaults, ['frequency', 'regression', 'channel', 'platform', 'cardify'].map(id => [id, 'Unknown']));
+});
+
+test('API issue checks run read-only on content and metadata edits, and allow manual verification', () => {
+  type Workflow = { permissions: object; on: { issues: { types: string[] }; workflow_dispatch: unknown } };
+  const flow = config('workflows/issues') as Workflow;
+  assert.deepEqual(flow.permissions, { contents: 'read', issues: 'read' });
+  assert.ok(flow.on.workflow_dispatch);
+  for (const change of ['opened', 'edited', 'reopened', 'typed', 'untyped', 'labeled', 'unlabeled']) {
+    assert.ok(flow.on.issues.types.includes(change));
+  }
+});
