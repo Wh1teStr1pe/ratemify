@@ -13,4 +13,4 @@ For rendering, visibility or request-scheduling migrations, compare scrolling an
 
 Settings also survive a bundle update. Preserve `poster_ratings_imdb`, `poster_ratings_kp` and `poster_ratings_enrich`, including saved boolean and string false values. When changing preference keys or decoding, test an already configured host.
 
-The independent [v1 compatibility fixture](../../../src/tests/integration/indexeddb.test.ts) checks the repository-level record format. Changes to media identity or key generation also require an old record seeded under its original key and read through the public lookup workflow. A future version upgrade needs its own fixture and test before release.
+The independent [v1 compatibility fixture](../../../tests/integration/infrastructure/indexeddb/indexeddb.test.ts) checks the repository-level record format. Changes to media identity or key generation also require an old record seeded under its original key and read through the public lookup workflow. A future version upgrade needs its own fixture and test before release.

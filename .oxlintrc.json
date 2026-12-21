@@ -42,8 +42,7 @@
     },
     {
       "files": [
-        "src/tests/**/*.ts",
-        "visual/**/*.ts"
+        "tests/**/*.ts"
       ],
       "rules": {
         "typescript/require-array-sort-compare": "warn",

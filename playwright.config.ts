@@ -1,12 +1,14 @@
+import { visualDirectory } from './scripts/testing/suite_registry';
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './visual',
-  snapshotPathTemplate: '{testDir}/baseline/{platform}/{arg}{ext}',
-  outputDir: './reports/visual/results',
+  testDir: visualDirectory,
+  testMatch: '**/*.pw.ts',
+  snapshotPathTemplate: '{testDir}/baselines/{platform}/{arg}{ext}',
+  outputDir: './reports/visual-regression/results',
   forbidOnly: true,
   workers: 1,
-  reporter: [['line'], ['junit', { outputFile: 'reports/visual/tests.xml' }]],
+  reporter: [['line'], ['junit', { outputFile: 'reports/visual-regression/tests.xml' }]],
   use: {
     viewport: { width: 720, height: 480 },
     launchOptions: { args: ['--font-render-hinting=none'] },

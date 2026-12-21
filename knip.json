@@ -6,14 +6,15 @@
     "scripts/coverage/report.ts",
     "scripts/ci/check_upstream.ts",
     "scripts/checks/**/check_*.ts",
-    "src/tests/**/*.test.ts",
-    "src/tests/support/coverage_preload.ts",
-    "visual/*.spec.ts"
+    "tests/**/*.test.ts",
+    "scripts/coverage/preload.ts",
+    "tests/**/*.pw.ts",
+    "tests/integration/browser/lampa/{endurance,live_downloads}.ts"
   ],
   "project": [
     "src/**/*.ts",
     "scripts/**/*.ts",
-    "visual/*.ts"
+    "tests/**/*.ts"
   ],
   "ignoreExportsUsedInFile": {
     "interface": true,

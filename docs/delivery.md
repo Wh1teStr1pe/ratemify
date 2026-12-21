@@ -54,7 +54,7 @@ The [CI/CD workflow](../.github/workflows/delivery.yml) uses separate GitHub job
 | Quality | `lint` runs typed Oxlint and rejects warnings. `typecheck` checks all TypeScript projects. `repository` runs prek, architecture and commit checks. `workflows` checks Actions, shell steps and permissions. `pull-request` verifies the title, TDD evidence, branch identity, issue and version impact. |
 | Security | `secrets` runs Gitleaks. `dependencies` runs Bun Audit and OSV-Scanner. `codeql` scans JavaScript and TypeScript. High and critical findings and failed scanners block delivery. |
 | Build | `plugin` reproduces the checked-in browser bundle and uploads its bytes and digest. |
-| Test | `unit`, `integration`, `e2e` and `visual` produce JUnit reports. Browser jobs compare the build artifact to the checkout. Playwright Test records expected, actual and diff images and retains a trace on failure. |
+| Test | `unit`, `integration`, `architecture`, `browser` and `visual-regression` produce JUnit reports. Browser jobs compare the build artifact to the checkout. Playwright Test records expected, actual and diff images and retains a trace on failure. |
 | Report | `coverage` measures an isolated instrumented tree. `diff-coverage` runs diff-cover against the event base. Both require 100 percent coverage. |
 | CI | `required` evaluates all 15 direct checks even if a dependency fails or is skipped. A failed gate prevents release, deployment and bot merges. |
 | Release | `package` produces the candidate, changelog, version and CycloneDX SBOM. `stable` runs only for a manual release with a new version. |

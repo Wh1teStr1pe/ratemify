@@ -2,7 +2,7 @@
 
 Why: ADRs [0013](../../adr/0013-documentation-ownership.md), [0015](../../adr/0015-application-structure.md), [0022](../../adr/0022-ports-by-kind.md).
 
-Use this index to find the owner before changing code. Paths are relative to `src/`. The [layer guide](../guides/layers.md) defines permitted imports.
+Use this index to find the owner before changing code. Plugin paths are relative to `src/`. Test and script paths start at the repository root. The [layer guide](../guides/layers.md) defines permitted imports.
 
 | Responsibility | Module |
 |---|---|
@@ -30,8 +30,8 @@ Use this index to find the owner before changing code. Paths are relative to `sr
 | Lampa event wiring, view selection and the lifetime of a subscription | `presentation/lampa/controllers/poster_controller.ts`, `rating_targets.ts`, `rating_bindings.ts`, `detail_handoff.ts`, `list_preload.ts` |
 | Shared artwork and installed extension icon | [Brand assets](../../../assets/brand/), `presentation/lampa/settings/extension_icon.ts` |
 | Release notes, asset integrity, Pages channels and delivery | [Release tooling](../../../scripts/release/), [site template](../../../site/index.html), [workflow](../../../.github/workflows/delivery.yml) |
-| Executable specifications and shared fakes | `tests/unit/{domain,application,presentation,types,scripts}/`, `tests/integration/` (with `application/` for the composed graph and `scripts/` for the repository check commands), `tests/support/`, browser HTML in `tests/integration/fixtures/` |
+| Executable specifications and shared fakes | `tests/unit/{domain,application,presentation,types,scripts}/`, `tests/integration/` (with `application/` for the composed graph and `scripts/` for the repository check commands), `tests/fixtures/`, browser HTML in `tests/fixtures/browser/` |
 
 The moves to this structure kept the database name, version, store, keys and fields, and the settings keys.
 
-The [delivery guide](../../delivery.md) maps CI jobs to checks. PR policy lives in `scripts/ci/`, aggregate coverage in `scripts/coverage/`, the measurement harness in `src/tests/support/`, and visual comparisons in `visual/`.
+The [delivery guide](../../delivery.md) maps CI jobs to checks. PR policy lives in `scripts/ci/`, coverage in `scripts/coverage/`, suite ownership in `scripts/testing/`, and visual comparisons in `tests/integration/browser/visual_regression/`.

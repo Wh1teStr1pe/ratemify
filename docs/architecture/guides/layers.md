@@ -29,7 +29,7 @@ The source entry is `src/bootstrap.ts`. Bun bundles it into the standalone brows
 | `presentation/lampa/settings/` | Settings, preferences and extension branding | Settings, sources, host, contracts. Only `extension_icon.ts` can read `assets/brand/mark.svg`, and its only other local import is `extension_name.ts` ([0045](../../adr/0045-shared-monogram.md)). |
 | `presentation/lampa/controllers/` | Binds visible cards to the ratings service | Controllers, sources, markup, host, presenters, views, settings, contracts |
 | `bootstrap.ts` | Composition root: picks the adapters and starts the UI | Every production layer |
-| `tests/` | Executable specifications and shared fakes | Everything |
+| Root `tests/` | Executable specifications and shared fixtures | Integration tests may use plugin and tooling. Unit tests cannot reach adapters, composition, bootstrap, integration, E2E or browser fixtures. |
 
 Only adapters, ports, the composition, bootstrap and tests may implement a port, also through an object literal typed as the port. Only the IndexedDB adapter restores a title or reads its state, and no module keeps state at the top level: no collection that can change, closure or object holding one. Only the composition, bootstrap and the session itself create the session objects shared by the page. Only the title store and the composition may import `application/ports/repositories/`: the title store is the single writer of rated titles. No production module may import tests, and domain and application code may import neither npm packages nor Node built-ins. A test rejects time, timers, randomness, logging and browser globals in domain and application code, so they arrive only through ports.
 

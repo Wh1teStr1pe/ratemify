@@ -11,10 +11,10 @@ repos:
     hooks:
       - id: trailing-whitespace
         priority: 0
-        exclude: ^(ratemify\.js|src/tests/integration/fixtures/)
+        exclude: ^(ratemify\.js|tests/fixtures/browser/.*[.]html$)
       - id: end-of-file-fixer
         priority: 1
-        exclude: ^(ratemify\.js|src/tests/integration/fixtures/)
+        exclude: ^(ratemify\.js|tests/fixtures/browser/.*[.]html$)
       - id: check-merge-conflict
         priority: 10
       - id: check-json
@@ -112,7 +112,7 @@ repos:
 
       - id: accepted-adrs
         priority: 10
-        name: Check that accepted ADRs change only their status
+        name: Check accepted ADRs and verified test link moves
         entry: bun scripts/checks/adr/check_accepted_adrs.ts
         language: system
         pass_filenames: false
@@ -131,6 +131,30 @@ repos:
         priority: 10
         name: Check import boundaries
         entry: bun run check:architecture
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: test-structure
+        priority: 10
+        name: Check test structure
+        entry: bun scripts/checks/test_structure/check_test_structure.ts
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: test-naming
+        priority: 10
+        name: Check test naming
+        entry: bun scripts/checks/test_naming/check_test_naming.ts
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: test-discovery
+        priority: 10
+        name: Check test discovery
+        entry: bun scripts/checks/test_discovery/check_test_discovery.ts
         language: system
         pass_filenames: false
         always_run: true
@@ -172,7 +196,7 @@ repos:
       - id: fast-tests
         priority: 10
         name: Run unit tests and the architecture, boundary, bundle and repository check tests
-        entry: bun test --timeout 30000 src/tests/unit src/tests/integration/architecture_metrics.test.ts src/tests/integration/architecture_rules.test.ts src/tests/integration/architecture_types.test.ts src/tests/integration/import_boundaries.test.ts src/tests/integration/bundle_freshness.test.ts src/tests/integration/scripts
+        entry: bun scripts/testing/runner.ts fast
         language: system
         pass_filenames: false
         always_run: true
@@ -196,8 +220,8 @@ repos:
 
       - id: full-suite
         priority: 10
-        name: Run every test, including Chromium
-        entry: bun run test
+        name: Run Bun and Playwright tests
+        entry: bun run test:all
         language: system
         pass_filenames: false
         always_run: true

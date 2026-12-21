@@ -44,9 +44,8 @@ jobs:
         run: |
           prek run --all-files trailing-whitespace end-of-file-fixer check-merge-conflict check-json check-yaml check-toml \
             check-added-large-files detect-private-key bun-version node-version lockfile english-only english-paths \
-            typos-version typos doc-links accepted-adrs unused-code architecture boundary-adr documented-layers threshold-baseline
+            typos-version typos doc-links accepted-adrs unused-code architecture boundary-adr documented-layers threshold-baseline test-structure test-naming test-discovery
           git diff --exit-code
-      - run: bun scripts/test.ts repository --junit
       - name: Check messages and changes in the event range
         env:
           PRE_COMMIT_FROM_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -153,8 +152,6 @@ jobs:
               - src
               - scripts
               - site
-            paths-ignore:
-              - src/tests
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:javascript-typescript
@@ -183,6 +180,27 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  architecture:
+    name: test / architecture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *tools
+      - *install
+      - run: bun scripts/testing/runner.ts architecture --junit
+      - uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
+        if: always()
+        with:
+          paths: reports/architecture/*.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: architecture-reports
+          path: reports/architecture/
+          retention-days: 7
+          if-no-files-found: error
+
   unit:
     name: test / unit
     runs-on: ubuntu-24.04
@@ -191,7 +209,7 @@ jobs:
       - *checkout
       - *tools
       - *install
-      - run: bun scripts/test.ts unit --junit
+      - run: bun scripts/testing/runner.ts unit --junit
       - uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         if: always()
         with:
@@ -212,7 +230,7 @@ jobs:
       - *checkout
       - *tools
       - *install
-      - run: bun scripts/test.ts integration --junit
+      - run: bun scripts/testing/runner.ts integration --junit
       - uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         if: always()
         with:
@@ -225,8 +243,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  e2e:
-    name: test / e2e
+  browser:
+    name: test / browser
     needs: [build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -247,21 +265,21 @@ jobs:
           cmp verified/ratemify.js ratemify.js
       - &browser
         run: bun run playwright install --with-deps chromium
-      - run: bun scripts/test.ts e2e --junit
+      - run: bun scripts/testing/runner.ts browser --junit
       - uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         if: always()
         with:
-          paths: reports/e2e/*.xml
+          paths: reports/browser/*.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: e2e-reports
-          path: reports/e2e/
+          name: browser-reports
+          path: reports/browser/
           retention-days: 7
           if-no-files-found: error
 
-  visual:
-    name: test / visual
+  visual-regression:
+    name: test / visual-regression
     needs: [build]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -272,16 +290,16 @@ jobs:
       - *bundle
       - *compare
       - *browser
-      - run: bun run test:visual
+      - run: bun run test:visual-regression
       - uses: test-summary/action@37b508cfee6d4d080eedd00b5bb240a6a784a6a5 # v2.6
         if: always()
         with:
-          paths: reports/visual/*.xml
+          paths: reports/visual-regression/*.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: visual-reports
-          path: reports/visual/
+          name: visual-regression-reports
+          path: reports/visual-regression/
           retention-days: 7
           if-no-files-found: error
 
@@ -327,7 +345,7 @@ jobs:
   required:
     name: ci / required
     if: always()
-    needs: [quality, pr, lint, types, workflows, secrets, security, codeql, build, unit, integration, e2e, visual, coverage, diff]
+    needs: [quality, pr, lint, types, workflows, secrets, security, codeql, build, architecture, unit, integration, browser, visual-regression, coverage, diff]
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
