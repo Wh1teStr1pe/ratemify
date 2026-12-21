@@ -102,7 +102,7 @@ jobs:
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git show "refs/tags/$tag:ratemify.js" > "$RUNNER_TEMP/stable.js"
           echo "TAG=$tag" >> "$GITHUB_ENV"
-      - run: bun src/tests/support/live_downloads.ts
+      - run: bun scripts/testing/smoke.ts
 
   secrets:
     name: security / secrets
@@ -134,8 +134,6 @@ jobs:
               - src
               - scripts
               - site
-            paths-ignore:
-              - src/tests
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:javascript-typescript
@@ -174,7 +172,7 @@ jobs:
         run: |
           mkdir -p reports
           set -o pipefail
-          RATINGS_EXTENDED=1 bun test --timeout 180000 src/tests/integration/application/session_model.test.ts 2>&1 | tee reports/property.log
+          RATINGS_EXTENDED=1 bun test --timeout 180000 tests/integration/application/session_model.test.ts 2>&1 | tee reports/property.log
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -193,7 +191,7 @@ jobs:
       - *install
       - run: bun run playwright install --with-deps chromium
       - name: Verify the current browser and slow, native, missing and blocked transports
-        run: bun scripts/test.ts e2e
+        run: bun scripts/testing/runner.ts browser
       - name: Verify the preceding browser line
         run: |
           cp -R .github/ci/compat "$RUNNER_TEMP/previous"
@@ -202,7 +200,7 @@ jobs:
           node "$cli/cli.js" install chromium
           executable=$(node -p 'require(process.argv[1]).chromium.executablePath()' "$cli")
           test -x "$executable"
-          RATINGS_BROWSER="$executable" bun scripts/test.ts e2e
+          RATINGS_BROWSER="$executable" bun scripts/testing/runner.ts browser
 
   integrity:
     name: release / integrity
@@ -263,9 +261,9 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: reports/stryker-incremental.json
-          key: mutation-${{ matrix.shard }}-${{ hashFiles('bun.lock', 'package.json', 'stryker.config.json', '.github/workflows/maintenance.yml', 'src/tests/**/*.ts') }}-${{ github.run_id }}
+          key: mutation-${{ matrix.shard }}-${{ hashFiles('bun.lock', 'package.json', 'stryker.config.json', '.github/workflows/maintenance.yml', 'tests/**/*.ts') }}-${{ github.run_id }}
           restore-keys: |
-            mutation-${{ matrix.shard }}-${{ hashFiles('bun.lock', 'package.json', 'stryker.config.json', '.github/workflows/maintenance.yml', 'src/tests/**/*.ts') }}-
+            mutation-${{ matrix.shard }}-${{ hashFiles('bun.lock', 'package.json', 'stryker.config.json', '.github/workflows/maintenance.yml', 'tests/**/*.ts') }}-
       - name: Run bounded mutation tests
         timeout-minutes: 30
         env:
@@ -275,7 +273,7 @@ jobs:
           if [[ "$SHARD" == cub ]]; then
             command='bun run test:cub --bail'
           else
-            command='bun test --bail src/tests/unit/domain src/tests/unit/application src/tests/integration/application src/tests/integration/transport_edges.test.ts src/tests/integration/cub_transport_contract.test.ts'
+            command='bun test --bail tests/unit/domain tests/unit/application tests/integration/application tests/integration/infrastructure/cub/transport_edges.test.ts tests/integration/infrastructure/cub/cub_transport_contract.test.ts'
           fi
           bun run mutation --mutate "$SOURCES" --commandRunner.command "$command"
       - name: Separate reviewed equivalents from new survivors
@@ -301,10 +299,10 @@ jobs:
         include:
           - layer: domain
             sources: src/domain/**/*.ts
-            command: bun test --bail src/tests/unit/domain src/tests/unit/application src/tests/integration/application
+            command: bun test --bail tests/unit/domain tests/unit/application tests/integration/application
           - layer: application
             sources: src/application/session/**/[a-p]*.ts
-            command: &application-tests bun test --bail src/tests/unit/application src/tests/integration/application
+            command: &application-tests bun test --bail tests/unit/application tests/integration/application
           - layer: session-q-z
             sources: src/application/session/**/[q-z]*.ts
             command: *application-tests
@@ -313,22 +311,22 @@ jobs:
             command: *application-tests
           - layer: infrastructure
             sources: src/infrastructure/external/**/*.ts
-            command: bun run test:cub --bail src/tests/integration/application src/tests/integration/*contract.test.ts
+            command: bun run test:cub --bail tests/integration/application tests/integration/infrastructure/*contract.test.ts tests/integration/infrastructure/indexeddb/*contract.test.ts
           - layer: connection
             sources: src/infrastructure/repositories/indexeddb/indexeddb_connection.ts
-            command: bun test --bail src/tests/integration/indexeddb_connection.test.ts src/tests/integration/indexeddb.test.ts src/tests/integration/title_repository_contract.test.ts
+            command: bun test --bail tests/integration/infrastructure/indexeddb/indexeddb_connection.test.ts tests/integration/infrastructure/indexeddb/indexeddb.test.ts tests/integration/infrastructure/indexeddb/title_repository_contract.test.ts
           - layer: storage-and-system
             sources: src/infrastructure/repositories/indexeddb/indexeddb_title_repository.ts,src/infrastructure/repositories/indexeddb/stored_titles_limit.ts,src/infrastructure/repositories/indexeddb/schema/**/*.ts,src/infrastructure/system/**/*.ts
-            command: bun test --bail src/tests/integration/indexeddb.test.ts src/tests/integration/*contract.test.ts src/tests/integration/application
+            command: bun test --bail tests/integration/infrastructure/indexeddb/indexeddb.test.ts tests/integration/infrastructure/*contract.test.ts tests/integration/infrastructure/*/*contract.test.ts tests/integration/application
           - layer: presentation
             sources: src/presentation/lampa/host/**/*.ts
-            command: &presentation-tests bun test --bail src/tests/unit/presentation src/tests/integration/badge.test.ts src/tests/integration/poster_controller.test.ts src/tests/integration/presentation_edges.test.ts src/tests/integration/observe_cards.test.ts src/tests/integration/host_events.test.ts src/tests/integration/lampa_views.test.ts src/tests/integration/detail_ratings.test.ts src/tests/integration/presentation
+            command: &presentation-tests bun test --bail tests/unit/presentation tests/integration/presentation
           - layer: presentation-views
             sources: src/presentation/lampa/controllers/**/*.ts,src/presentation/lampa/markup/**/*.ts,src/presentation/lampa/presenters/**/*.ts,src/presentation/lampa/settings/**/*.ts,src/presentation/lampa/sources/**/*.ts,src/presentation/lampa/views/**/*.ts
             command: *presentation-tests
           - layer: bootstrap
             sources: src/bootstrap.ts
-            command: bun run build && bun test src/tests/integration/local_metrics.test.ts
+            command: bun run build && bun test tests/integration/browser/lampa/local_metrics.test.ts
     steps:
       - *checkout
       - *tools
@@ -368,7 +366,7 @@ jobs:
         run: |
           mkdir -p reports
           set -o pipefail
-          bun src/tests/support/endurance.ts | tee reports/endurance.jsonl
+          bun scripts/testing/endurance.ts | tee reports/endurance.jsonl
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

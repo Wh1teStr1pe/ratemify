@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "command",
   "commandRunner": {
-    "command": "bun run test:cub --bail src/tests/unit/domain src/tests/unit/application src/tests/integration/application"
+    "command": "bun run test:cub --bail tests/unit/domain tests/unit/application tests/integration/application"
   },
   "coverageAnalysis": "off",
   "mutate": ["src/domain/**/*.ts", "src/application/{session,use_cases}/**/*.ts", "src/infrastructure/external/cub/**/*.ts"],

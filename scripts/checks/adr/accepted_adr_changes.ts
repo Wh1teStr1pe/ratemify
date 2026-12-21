@@ -71,6 +71,17 @@ export function adrStatusProblem(text: string): string | null {
 // An ADR read with LF line ends, so a CRLF file has the same lines.
 const lf = (text: string | null) => text && text.replace(/\r\n/g, '\n');
 
+// An amended record can follow a Git rename out of src/tests. Only the exact
+// Markdown destination changes. Labels, decisions and amendment checks stay frozen.
+function movedTestLinks(set: ChangeSet, before: string, after: string): string {
+  const status = (text: string) => text.split('\n').find(line => statusLine.test(line));
+  if (status(before) === status(after)) return before;
+  const moves = new Map(set.changes('.').filter(change => change.status === 'R' &&
+    /^tests\/[a-z0-9_/]+(?:[.]test)?[.]ts$/.test(change.path)).map(change => [change.previous, change.path]));
+  return before.replace(/\]\(\.\.\/\.\.\/(src\/tests\/[a-z0-9_/.]+[.]ts)\)/g,
+    (link: string, file: string) => moves.has(file) ? '](../../' + moves.get(file) + ')' : link);
+}
+
 // The ADR problems of a change: a new or changed ADR has a valid status, and a settled one keeps its body.
 export function acceptedAdrProblems(set: ChangeSet): string[] {
   const adrs = new Set(set.filesIn('docs/adr').map(path => basename(path)));
@@ -94,7 +105,9 @@ export function acceptedAdrProblems(set: ChangeSet): string[] {
     if (change.status !== 'A' && decisionRecord.test(basename(committed))) {
       const removed = change.status === 'D' || change.status === 'R';
       const records = { exists: (name: string) => adrs.has(name), explains: (name: string) => explains(basename(committed), name) };
-      const reason = forbiddenAdrChange(lf(set.before(committed)), removed ? null : after, records);
+      const previous = lf(set.before(committed));
+      const original = previous && after ? movedTestLinks(set, previous, after) : previous;
+      const reason = forbiddenAdrChange(original, removed ? null : after, records);
       if (reason) problems.push(committed + ': ' + reason);
     }
     return problems;

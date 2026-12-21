@@ -35,7 +35,7 @@ Check import boundaries with prek. Trace the affected behavior across layers and
 6. A failure crossing a port is typed and has a `code()`.
 7. A recovered failure is reported once, where it is handled.
 
-Do not name modules `common`, `helpers` or `utils`, raise an architecture threshold in [architecture_thresholds.ts](src/tests/support/architecture_thresholds.ts), use time, timers, logging or browser globals in domain or application code, keep module state in any plugin module, return an entity from a use case, add a domain service for a single entity, or write a rated title anywhere but the title store.
+Do not name modules `common`, `helpers` or `utils`, raise an architecture threshold in [thresholds.ts](tests/integration/architecture/thresholds.ts), use time, timers, logging or browser globals in domain or application code, keep module state in any plugin module, return an entity from a use case, add a domain service for a single entity, or write a rated title anywhere but the title store.
 
 ## Test-driven development
 
@@ -46,7 +46,10 @@ Do not name modules `common`, `helpers` or `utils`, raise an architecture thresh
 - A refactor changes structure only, with its tests unchanged. If it adapts test support to a changed type, the commit message names that support. A change of behaviour goes into its own `fix` or `feat` commit with its red test.
 - A test added for existing behaviour is a characterization test: say so in the commit and prove it by breaking the rule it pins and watching it fail.
 - Run the touched tests while working. The pre-commit hook runs the fast checks, the commit-msg hook checks the message, and the pre-push hook runs the full suite; install them with `prek install` and do not bypass them.
-- Place isolated tests of rules and use cases in `src/tests/unit/`. Place tests that exercise collaborating production components or real adapter contracts in `src/tests/integration/`.
+- Place isolated tests of rules and use cases in `tests/unit/`. Place tests that exercise collaborating production components or real adapter contracts in `tests/integration/`.
+- Follow the [test layout](docs/architecture/guides/testing.md#test-layout). Keep test code under root `tests/`. Use snake_case names and `*.test.ts` for Bun, `*.pw.ts` for Playwright visual regression. Register new locations in `scripts/testing/suite_registry.ts` together with their CI and discovery tests.
+- Keep shared test data in `tests/fixtures/builders/`, controlled implementations in `tests/fixtures/fakes/` and browser setup in `tests/fixtures/browser/`. Unit tests must remain isolated even through transitive imports.
+- Run `bun run test` and `bun run test:visual-regression` for full verification. Browser integration uses controlled host markup. Reserve E2E for actual Lampa.
 - For a regression, reproduce the failure through the affected entry point. The hooks run the fast suites on commit and the full suite on push.
 
 ## Responsive UI verification

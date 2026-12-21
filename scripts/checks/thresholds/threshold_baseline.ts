@@ -1,7 +1,8 @@
 import ts from 'typescript';
 import type { ChangeSet } from '../change_set';
 
-const thresholdsPath = 'src/tests/support/architecture_thresholds.ts';
+const thresholdsPath = 'tests/integration/architecture/thresholds.ts';
+const legacyPath = 'src/tests/support/architecture_thresholds.ts';
 
 // The architecture thresholds: top-level exported constants initialised with a number literal,
 // read from the syntax tree so comments and formatting cannot hide or fake one.
@@ -33,5 +34,8 @@ export function raisedThresholds(committed: string | null, staged: string): stri
 
 // The thresholds a change raises or removes. Deleting or renaming the file removes them all.
 export function thresholdProblems(set: ChangeSet): string[] {
-  return raisedThresholds(set.before(thresholdsPath), set.after(thresholdsPath) ?? '');
+  const current = set.before(thresholdsPath);
+  // Compare across the move and still replay pre-migration commits on push.
+  if (current !== null) return raisedThresholds(current, set.after(thresholdsPath) ?? '');
+  return raisedThresholds(set.before(legacyPath), set.after(thresholdsPath) ?? set.after(legacyPath) ?? '');
 }

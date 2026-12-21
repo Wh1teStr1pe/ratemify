@@ -41,7 +41,7 @@ const allowed = {
 };
 
 const productionLayers = Object.keys(allowed).map(layer => layer + '/').join('|');
-const knownSource = '^src/(?:' + productionLayers + '|tests/|bootstrap\\.ts$)';
+const knownSource = '^src/(?:' + productionLayers + '|bootstrap\\.ts$)';
 
 const forbidden = Object.entries(allowed).map(([layer, targets]) => ({
   name: 'boundary-' + layer.replaceAll('/', '-'),
@@ -104,7 +104,7 @@ module.exports = {
       // Name a module after its responsibility, not after its kind.
       name: 'no-generic-module-names',
       severity: 'error',
-      from: { path: '^(?:src|scripts)/', pathNot: '^src/tests/' },
+      from: { path: '^(?:src|scripts|tests)/' },
       to: { path: '/(?:common|helpers|helper|utils|util)(?:/|[.]ts$)' },
     },
     {
@@ -112,14 +112,14 @@ module.exports = {
       // components and real adapters belong to integration tests.
       name: 'unit-tests-stay-isolated',
       severity: 'error',
-      from: { path: '^src/tests/unit/' },
-      to: { path: '^src/(?:infrastructure/|application/composition/|bootstrap[.]ts$|tests/integration/|tests/support/(?:core|browser)[.]ts$)' },
+      from: { path: '^tests/unit/' },
+      to: { reachable: true, path: '^(?:src/(?:infrastructure/|application/composition/|bootstrap[.]ts$)|tests/(?:integration|e2e|fixtures/browser)/)' },
     },
     {
       // Repository checks and the plugin are separate programs; only tests may use both.
       name: 'plugin-must-not-import-scripts',
       severity: 'error',
-      from: { path: '^src/', pathNot: '^src/tests/' },
+      from: { path: '^src/' },
       to: { path: '^scripts/' },
     },
     {
@@ -158,8 +158,8 @@ module.exports = {
     {
       name: 'production-must-not-import-tests',
       severity: 'error',
-      from: { pathNot: '^src/tests/' },
-      to: { path: '^src/tests/' },
+      from: { pathNot: '^tests/' },
+      to: { path: '^tests/' },
     },
     {
       name: 'resolve-imports',

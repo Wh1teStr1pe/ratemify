@@ -6,17 +6,31 @@ Use TDD. Reproduce a defect at the narrowest entry point that still exercises th
 
 | Level | Covers | Where |
 |---|---|---|
-| Domain unit | Value invariants, the merge and lifetime rules, catalog identity, every `RatedTitle` transition | `src/tests/unit/domain/` |
-| Application unit | Each session part in isolation (memory, unreadable marks, write order, epoch, queue) and use cases with fake roles | `src/tests/unit/application/` |
-| Application integration | The graph built by `composePosterRatings` with fake ports, a manual scheduler and a controlled clock: freshness, retries, reset during work, request sharing, view tracking, the visibility delay | `src/tests/integration/application/` |
-| Presentation unit | Lampa card mapping | `src/tests/unit/presentation/` |
+| Domain unit | Value invariants, the merge and lifetime rules, catalog identity, every `RatedTitle` transition | `tests/unit/domain/` |
+| Application unit | Each session part in isolation (memory, unreadable marks, write order, epoch, queue) and use cases with fake roles | `tests/unit/application/` |
+| Application integration | The graph built by `composePosterRatings` with fake ports, a manual scheduler and a controlled clock: freshness, retries, reset during work, request sharing, view tracking, the visibility delay | `tests/integration/application/` |
+| Presentation unit | Lampa card mapping | `tests/unit/presentation/` |
 | Contract | The same scenarios, including typed failures, against every implementation of a port and its test fake: repositories, ratings sources, scheduler, clock and diagnostics | `title_repository_contract.test.ts`, `ratings_source_contract.test.ts`, `cub_transport_contract.test.ts`, `system_ports_contract.test.ts` |
-| Integration | Use cases with the real CUB adapter, the CUB decoder, the IndexedDB adapter against an independently created v1 database, presenters with views on a DOM | `src/tests/integration/` |
+| Integration | Use cases with the real CUB adapter, the CUB decoder, the IndexedDB adapter against an independently created v1 database, presenters with views on a DOM | `tests/integration/` |
 | Browser | The shipped bundle in Chromium on offline Lampa and Cardify fixtures | `host_lifecycle.test.ts`, `detail_layout.test.ts`, `feed_ratings.test.ts`, `cache_recovery.test.ts`, `cub_transport.test.ts`, `cub_cancellation.test.ts`, `cub_scheduling.test.ts`, `catalog_rows.test.ts`, `feed_lifecycle.test.ts`, `settings_lifecycle.test.ts` |
-| Tooling | Each repository check rule in isolation, and each command against a temporary git repository | `src/tests/unit/scripts/`, `src/tests/integration/scripts/` |
-| Architecture | Import rules against real dependency-cruiser, the metrics and DDD rules of the syntax tree and of the type checker, each with planted violations, and a bundle that matches the sources | `import_boundaries.test.ts`, `architecture_metrics.test.ts`, `architecture_rules.test.ts`, `architecture_types.test.ts`, `bundle_freshness.test.ts` |
+| Tooling | Each repository check rule in isolation, and each command against a temporary git repository | `tests/unit/scripts/`, `tests/integration/scripts/` |
+| Architecture | Import rules against real dependency-cruiser, the metrics and DDD rules of the syntax tree and of the type checker, each with planted violations, | `tests/integration/architecture/` |
 
-Shared fakes live in `src/tests/support/`. [`core.ts`](../../../src/tests/support/core.ts) calls the same `composePosterRatings` as bootstrap, so a test exercises the real collaboration with controlled ports.
+## Test layout
+
+[ADR 0046](../../adr/0046-test-layout.md) places tests at the repository root. Every executable test belongs to one suite in the [registry](../../../scripts/testing/suite_registry.ts). Imports have no effect on selection. Use snake_case stems. Keep contract tests next to their adapters with the suffix `_contract.test.ts`.
+
+| Command | Scope |
+|---|---|
+| `bun run test unit` | Isolated tests under `tests/unit/` |
+| `bun run test integration` | Application, infrastructure, presentation and script integrations |
+| `bun run test architecture` | Import boundaries and static checks in `tests/integration/architecture/` |
+| `bun run test browser` | Chromium with Lampa fixtures or the installation site |
+| `bun run test:visual-regression` | Playwright pixel checks under `tests/integration/browser/visual_regression/` |
+
+Use `bun run test:all` to run both engines as on push. The Bun runner executes all four Bun suites by default and isolates integration files in separate processes. Playwright owns `*.pw.ts` exclusively. Browser fixtures model the host. Full-host E2E remains [separate work](https://github.com/Wh1teStr1pe/ratemify/issues/24). The live and endurance scenarios are opt-in through `bun run smoke` and `bun run endurance` in Maintenance.
+
+The three fixture directories hold data builders, fake implementations and browser setup. Shared fakes live in `tests/fixtures/fakes/`. [`core.ts`](../../../tests/integration/application/core.ts) calls the same `composePosterRatings` as bootstrap, so a test exercises the real collaboration with controlled ports.
 
 The two cache recovery suites cover different failures. In Chromium, abort the first IndexedDB read transaction, update or reopen the poster, wait for the merged write to commit and reload the page. In the application graph, simulate more unreadable titles than the diagnostic limit while a poster or request still holds the first title. Verify the number of writes as well as the scores.
 
@@ -56,7 +70,7 @@ The integration suite runs 2,500 fast-check sequences with seed 421712. The inde
 
 ## Failure injection and review
 
-Run `bun test src/tests/integration/application` for the composed request graph. The `async_lifecycle` suite injects failures through the dispatch, request and timer ports and checks the public view and preload contracts. The `turnover` suite forces subscriber interleavings. Use `cub_transport_contract`, `indexeddb_connection` and `system_ports_contract` for adapter failures. Run browser suites individually after rebuilding, then run `bun run test` for the entire project. See the [resource ownership table](threading.md#completion-and-cancellation-contracts).
+Run `bun test tests/integration/application` for the composed request graph. The `async_lifecycle` suite injects failures through the dispatch, request and timer ports and checks the public view and preload contracts. The `turnover` suite forces subscriber interleavings. Use `cub_transport_contract`, `indexeddb_connection` and `system_ports_contract` for adapter failures. Run browser suites individually after rebuilding, then run `bun run test` for the entire project. See the [resource ownership table](threading.md#completion-and-cancellation-contracts).
 
 At each await or callback boundary, check who can finish the operation, who can still consume it, how the last interest leaves, and which events are legal after reset. Check both the waiting subscriber and the physical worker. Verify the next item and a subsequent attempt separately. A failure injector should preserve the contract of every unaffected port.
 
@@ -89,13 +103,13 @@ Run the following from the root with dependencies and Chromium installed.
 
 ```sh
 bun run lint
-bun run test:visual
+bun run test:visual-regression
 bun run coverage
 ```
 
-The ordinary test command tests the production bundle. The separate coverage run instruments every executable TypeScript module in the plugin and in `scripts/` in an isolated tree. Test harnesses, type-only files and dependencies are outside those scopes. Workflow configuration and shell policies have explicit contract tests. Collect browser counters before closing and reloading pages. Merge the Bun and Chromium counters using the same Istanbul identities. Reject missing sources, mismatched identities and incomplete maps. Compare covered and total counts for all four metrics without rounding. Open `reports/coverage/public/index.html` for the overview and both HTML reports. Each scope must have executable lines. The same run generates LCOV, Cobertura and JSON outside the public directory.
+The ordinary test command tests the production bundle. The separate coverage run instruments every executable TypeScript module in the plugin and in `scripts/` in an isolated tree. Files under tests, type-only files and dependencies are outside those scopes. Workflow configuration and shell policies have explicit contract tests. Collect browser counters before closing and reloading pages. Merge the Bun and Chromium counters using the same Istanbul identities. Reject missing sources, mismatched identities and incomplete maps. Compare covered and total counts for all four metrics without rounding. Open `reports/coverage/public/index.html` for the overview and both HTML reports. Each scope must have executable lines. The same run generates LCOV, Cobertura and JSON outside the public directory.
 
-Use the platform-specific images in `visual/baseline/` for Chromium on Linux and macOS. Review every diff before replacing a baseline. To deliberately regenerate local references, run:
+Use the platform-specific images in `tests/integration/browser/visual_regression/baselines/` for Chromium on Linux and macOS. Review every diff before replacing a baseline. To deliberately regenerate local references, run:
 
 ```sh
 bunx playwright test --update-snapshots=all

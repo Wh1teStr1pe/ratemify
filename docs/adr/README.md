@@ -49,3 +49,4 @@ Read the [map](../../ARCHITECTURE.md) for the current implementation. Each accep
 | [0043 · Select the CUB transport and order shared lookups](0043-cub-transport-and-priority.md) | D6, D7, D10, D13, D17, D25 | Accepted, amended by 0044 |
 | [0044 · Resolve browser modules at adapter boundaries](0044-browser-adapters.md) | D6, D7, D10, D13, D17, D25 | Accepted |
 | [0045 · Share the Ratemify monogram with Lampa](0045-shared-monogram.md) | D16, D18, D25 | Accepted |
+| [0046 · Classify root tests by path and enforce their boundaries](0046-test-layout.md) | D17, D23, D26 | Accepted |
