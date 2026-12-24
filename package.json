@@ -36,7 +36,7 @@
     "@types/node": "24",
     "dependency-cruiser": "18.9.1",
     "fake-indexeddb": "6.2.9",
-    "fast-check": "5.0.0",
+    "fast-check": "5.0.1",
     "happy-dom": "21.0.4",
     "istanbul-lib-coverage": "3.2.2",
     "istanbul-lib-instrument": "6.0.3",
